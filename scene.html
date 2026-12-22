@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>يوم المسلم — أنيميشن</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #050812;
+    overflow: hidden;
+    font-family: 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Amiri', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #070d1f;
+    transform-origin: center center;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+  }
+
+  #scene-svg {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    display: block;
+  }
+
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    pointer-events: none;
+  }
+
+  /* Subtle atmospheric arch vignette so typography always pops cleanly */
+  #top-vignette {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1020px;
+    background: radial-gradient(ellipse 85% 65% at 50% 24%, rgba(6, 14, 34, 0.42) 0%, rgba(6, 14, 34, 0.16) 55%, rgba(6, 14, 34, 0) 100%);
+    pointer-events: none;
+  }
+
+  /* Elegant Golden Islamic Frame */
+  #frame-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Text overlay layers */
+  #chapters {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .chapter {
+    position: absolute;
+    top: 235px;
+    left: 72px;
+    right: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .chapter.center-hero {
+    top: 430px;
+  }
+
+  .icon-badge {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    border: 2px solid rgba(244, 206, 122, 0.72);
+    background: rgba(10, 18, 40, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25), inset 0 0 22px rgba(244, 206, 122, 0.18);
+  }
+
+  .icon-badge svg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .time-pill {
+    font-family: 'Noto Kufi Arabic', 'Noto Sans Arabic', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #f8d88e;
+    letter-spacing: 0.4px;
+    padding: 10px 30px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(248, 216, 142, 0.52);
+    background: rgba(8, 16, 36, 0.40);
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  .hero-title {
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    font-size: 132px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: #fff9ee;
+    text-shadow: 0 8px 34px rgba(5, 12, 30, 0.62), 0 0 42px rgba(248, 212, 130, 0.28);
+    margin-bottom: 14px;
+  }
+
+  .chapter-title {
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    font-size: 112px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: #fffaf0;
+    text-shadow: 0 8px 28px rgba(5, 12, 30, 0.58), 0 0 36px rgba(248, 212, 130, 0.22);
+    margin-bottom: 10px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 340px;
+    margin: 14px auto 24px;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(248, 216, 142, 0.9), transparent);
+  }
+
+  .divider-diamond {
+    width: 14px;
+    height: 14px;
+    background: #f8d88e;
+    transform: rotate(45deg);
+    box-shadow: 0 0 14px rgba(248, 216, 142, 0.75);
+  }
+
+  .subtitle {
+    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #fff5e1;
+    text-shadow: 0 4px 20px rgba(5, 12, 30, 0.65);
+    max-width: 880px;
+    margin-bottom: 34px;
+  }
+
+  .dhikr-card {
+    max-width: 860px;
+    padding: 24px 44px;
+    border-radius: 28px;
+    background: rgba(7, 15, 36, 0.60);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(248, 216, 142, 0.58);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.30), inset 0 0 28px rgba(248, 216, 142, 0.10);
+  }
+
+  .dhikr-text {
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.65;
+    color: #ffe8b0;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.48);
+  }
+
+  .outro-dua {
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    font-size: 62px;
+    font-weight: 700;
+    line-height: 1.65;
+    color: #fff9ee;
+    text-shadow: 0 8px 30px rgba(5, 12, 30, 0.68), 0 0 40px rgba(248, 212, 130, 0.28);
+    max-width: 880px;
+    margin-bottom: 24px;
+  }
+
+  .outro-sign {
+    font-family: 'Noto Kufi Arabic', 'Noto Sans Arabic', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #f8d88e;
+    padding: 12px 38px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(248, 216, 142, 0.55);
+    background: rgba(8, 16, 36, 0.46);
+  }
+
+  /* Bottom prayer-time progress timeline */
+  #timeline {
+    position: absolute;
+    bottom: 112px;
+    left: 88px;
+    right: 88px;
+    height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .timeline-track {
+    position: relative;
+    width: calc(100% - 130px);
+    height: 4px;
+    background: rgba(255, 244, 218, 0.26);
+    border-radius: 999px;
+    margin-bottom: 26px;
+  }
+
+  #timeline-fill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(270deg, #ffe299, #f2b955);
+    box-shadow: 0 0 16px rgba(255, 218, 128, 0.72);
+  }
+
+  .timeline-nodes {
+    position: absolute;
+    top: -10px;
+    left: -65px;
+    right: -65px;
+    display: flex;
+    justify-content: space-between;
+    direction: rtl;
+  }
+
+  .t-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 130px;
+  }
+
+  .t-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(15, 25, 48, 0.85);
+    border: 3px solid rgba(255, 238, 198, 0.45);
+    transition: none;
+  }
+
+  .t-label {
+    font-family: 'Noto Kufi Arabic', 'Noto Sans Arabic', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: rgba(255, 245, 224, 0.55);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    white-space: nowrap;
+  }
+
+  /* Interactive playback controls (hidden in render mode) */
+  #controls {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(8, 14, 30, 0.86);
+    border: 1px solid rgba(248, 216, 142, 0.4);
+    border-radius: 999px;
+    padding: 8px 18px;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    color: #fff6e0;
+    font-family: 'Noto Sans Arabic', sans-serif;
+    font-size: 14px;
+  }
+
+  #controls button {
+    background: rgba(248, 216, 142, 0.16);
+    border: 1px solid rgba(248, 216, 142, 0.5);
+    color: #ffe8ad;
+    border-radius: 999px;
+    padding: 5px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  #controls button:hover {
+    background: rgba(248, 216, 142, 0.28);
+  }
+
+  #controls input[type="range"] {
+    width: 180px;
+    accent-color: #f4c668;
+    cursor: pointer;
+  }
+
+  #time-display {
+    min-width: 72px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+  }
+
+  body.render-mode #controls {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <svg id="scene-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Dynamic sky gradient -->
+      <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop id="skyStop0" offset="0%" stop-color="#070d1f" />
+        <stop id="skyStop1" offset="42%" stop-color="#142144" />
+        <stop id="skyStop2" offset="74%" stop-color="#2a3560" />
+        <stop id="skyStop3" offset="100%" stop-color="#3c3a62" />
+      </linearGradient>
+
+      <!-- Horizon atmospheric radial glow -->
+      <radialGradient id="horizonGlow" cx="50%" cy="62%" r="58%">
+        <stop id="glowStop0" offset="0%" stop-color="#f5c678" stop-opacity="0.28" />
+        <stop id="glowStop1" offset="45%" stop-color="#e39a5f" stop-opacity="0.10" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Sun glow -->
+      <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff8dd" stop-opacity="1" />
+        <stop offset="28%" stop-color="#ffe08e" stop-opacity="0.88" />
+        <stop offset="56%" stop-color="#f7b357" stop-opacity="0.30" />
+        <stop offset="100%" stop-color="#f7b357" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Moon glow -->
+      <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff9ea" stop-opacity="0.85" />
+        <stop offset="38%" stop-color="#dbe6ff" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#dbe6ff" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Gold ornamental gradient -->
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff0bd" />
+        <stop offset="48%" stop-color="#e9bd62" />
+        <stop offset="100%" stop-color="#c39038" />
+      </linearGradient>
+
+      <!-- Lantern glow -->
+      <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff2b5" stop-opacity="0.92" />
+        <stop offset="35%" stop-color="#ffb84d" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#ff9933" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Mosque window warm glow -->
+      <radialGradient id="winGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffefb8" stop-opacity="1" />
+        <stop offset="55%" stop-color="#f8b94e" stop-opacity="0.85" />
+        <stop offset="100%" stop-color="#e88d2c" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Crescent mask -->
+      <mask id="crescentMask">
+        <rect x="-120" y="-120" width="240" height="240" fill="black" />
+        <circle cx="0" cy="0" r="54" fill="white" />
+        <circle cx="20" cy="-16" r="46" fill="black" />
+      </mask>
+
+      <!-- Reflection gradient -->
+      <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop id="groundStop0" offset="0%" stop-color="#0b1328" />
+        <stop id="groundStop1" offset="100%" stop-color="#040812" />
+      </linearGradient>
+
+      <!-- Soft horizontal shimmer strip (userSpaceOnUse so zero-height horizontal lines render visibly) -->
+      <linearGradient id="waterLineGrad" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="960" y2="0">
+        <stop offset="0%" stop-color="#f7c96d" stop-opacity="0" />
+        <stop offset="28%" stop-color="#f7c96d" stop-opacity="0.22" />
+        <stop offset="50%" stop-color="#ffe6a8" stop-opacity="0.62" />
+        <stop offset="72%" stop-color="#f7c96d" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#f7c96d" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="shootingStarGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="150" y2="-52">
+        <stop offset="0%" stop-color="#fff9e6" stop-opacity="0.95" />
+        <stop offset="35%" stop-color="#ffe399" stop-opacity="0.5" />
+        <stop offset="100%" stop-color="#ffe399" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    <!-- 1. Sky backdrop -->
+    <rect x="0" y="0" width="1080" height="1920" fill="url(#skyGrad)" />
+    <rect x="0" y="0" width="1080" height="1920" fill="url(#horizonGlow)" />
+
+    <!-- 2. Stars layer -->
+    <g id="stars-layer"></g>
+
+    <!-- Shooting star -->
+    <g id="shooting-star" opacity="0">
+      <line x1="0" y1="0" x2="150" y2="-52" stroke="url(#shootingStarGrad)" stroke-width="3.6" stroke-linecap="round" />
+      <circle cx="0" cy="0" r="4.5" fill="#fff9e6" />
+    </g>
+
+    <!-- 3. Rotating Islamic 8-point rosette ornament (hero intro/outro & subtle sky watermark) -->
+    <g id="rosette-group" transform="translate(540, 620)" opacity="0.18">
+      <g id="rosette-outer-ring">
+        <circle cx="0" cy="0" r="345" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" stroke-dasharray="10 12" opacity="0.65" />
+        <circle cx="0" cy="0" r="315" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.55" />
+      </g>
+      <g id="rosette-spin">
+        <!-- Two rotated squares forming classic Rub el Hizb -->
+        <rect x="-175" y="-175" width="350" height="350" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" />
+        <rect x="-175" y="-175" width="350" height="350" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" transform="rotate(45)" />
+        <rect x="-126" y="-126" width="252" height="252" fill="none" stroke="url(#goldGrad)" stroke-width="2" transform="rotate(22.5)" opacity="0.8" />
+        <rect x="-126" y="-126" width="252" height="252" fill="none" stroke="url(#goldGrad)" stroke-width="2" transform="rotate(67.5)" opacity="0.8" />
+        <circle cx="0" cy="0" r="108" fill="none" stroke="url(#goldGrad)" stroke-width="2.2" />
+        <circle cx="0" cy="0" r="248" fill="none" stroke="url(#goldGrad)" stroke-width="1.4" opacity="0.6" />
+        <g id="rosette-dots"></g>
+      </g>
+    </g>
+
+    <!-- 4. Sun & animated beams -->
+    <g id="sun-group" transform="translate(540, 1200)" opacity="0">
+      <g id="sun-rays" opacity="0.34"></g>
+      <circle cx="0" cy="0" r="230" fill="url(#sunHalo)" />
+      <circle cx="0" cy="0" r="66" fill="#fff7da" />
+    </g>
+
+    <!-- 5. Crescent Moon -->
+    <g id="moon-group" transform="translate(260, 340)" opacity="1">
+      <circle cx="0" cy="0" r="155" fill="url(#moonHalo)" />
+      <circle cx="0" cy="0" r="54" fill="#fff8e3" mask="url(#crescentMask)" />
+      <!-- Tiny companion star near crescent -->
+      <path d="M52,-38 L55,-29 L64,-26 L55,-23 L52,-14 L49,-23 L40,-26 L49,-29 Z" fill="#fff4d1" opacity="0.92" />
+    </g>
+
+    <!-- 6. Parallax clouds -->
+    <g id="clouds-layer"></g>
+
+    <!-- 7. Flocks of birds -->
+    <g id="birds-layer"></g>
+
+    <!-- 8. Layered distant desert dunes / hills -->
+    <path id="dune-far" d="M-40,1275 Q240,1150 530,1245 T1120,1210 L1120,1650 L-40,1650 Z" fill="#212d54" />
+    <path id="dune-mid" d="M-40,1360 Q280,1255 600,1345 T1120,1310 L1120,1650 L-40,1650 Z" fill="#172244" />
+
+    <!-- 9. Mosque Architecture Silhouette -->
+    <g id="mosque-group">
+      <!-- Left swaying palm -->
+      <g id="palm-left" transform="translate(88, 1545)">
+        <path d="M-12,0 Q-22,-130 -6,-265 L4,-265 Q2,-130 14,0 Z" fill="#0d1630" class="mosque-fill" />
+        <g transform="translate(-1,-262)">
+          <path d="M0,0 Q-58,-46 -110,-16 Q-55,-14 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q-42,-78 -98,-70 Q-46,-46 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q-8,-90 48,-98 Q18,-48 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q66,-56 118,-22 Q62,-16 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q60,-10 92,48 Q42,20 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q-62,6 -88,58 Q-42,24 0,0 Z" fill="#0d1630" class="mosque-fill" />
+        </g>
+      </g>
+
+      <!-- Right swaying palm -->
+      <g id="palm-right" transform="translate(996, 1545)">
+        <path d="M-14,0 Q-4,-120 12,-250 L22,-250 Q8,-120 10,0 Z" fill="#0d1630" class="mosque-fill" />
+        <g transform="translate(17,-248)">
+          <path d="M0,0 Q-58,-46 -110,-16 Q-55,-14 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q-44,-82 -96,-72 Q-46,-46 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q8,-88 64,-82 Q24,-42 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q62,-44 106,-10 Q56,-12 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q52,-2 82,52 Q36,22 0,0 Z" fill="#0d1630" class="mosque-fill" />
+          <path d="M0,0 Q-58,8 -84,56 Q-38,24 0,0 Z" fill="#0d1630" class="mosque-fill" />
+        </g>
+      </g>
+
+      <!-- Main ground base wall & side arcades -->
+      <path d="
+        M 0,1545 L 0,1455
+        L 120,1455 L 120,1425 L 250,1425 L 250,1385
+        L 830,1385 L 830,1425 L 960,1425 L 960,1455
+        L 1080,1455 L 1080,1560 L 0,1560 Z
+      " fill="#0d1630" class="mosque-fill" />
+
+      <!-- Side small domes -->
+      <path d="M 278,1385 C 278,1298 418,1298 418,1385 Z" fill="#0d1630" class="mosque-fill" />
+      <rect x="346" y="1280" width="4" height="22" fill="#0d1630" class="mosque-fill" />
+      <circle cx="348" cy="1276" r="6" fill="#0d1630" class="mosque-fill" />
+
+      <path d="M 662,1385 C 662,1298 802,1298 802,1385 Z" fill="#0d1630" class="mosque-fill" />
+      <rect x="730" y="1280" width="4" height="22" fill="#0d1630" class="mosque-fill" />
+      <circle cx="732" cy="1276" r="6" fill="#0d1630" class="mosque-fill" />
+
+      <!-- Grand central dome drum -->
+      <rect x="392" y="1310" width="296" height="82" fill="#0d1630" class="mosque-fill" />
+      <!-- Grand central pointed onion dome -->
+      <path d="M 392,1315 C 378,1195 478,1135 540,1082 C 602,1135 702,1195 688,1315 Z" fill="#0d1630" class="mosque-fill" />
+      <!-- Central golden finial + crescent -->
+      <rect x="537" y="1028" width="6" height="58" fill="url(#goldGrad)" />
+      <circle cx="540" cy="1052" r="9" fill="url(#goldGrad)" />
+      <path d="M540,1010 A15,15 0 1,0 554,1026 A11,11 0 1,1 540,1010 Z" fill="url(#goldGrad)" />
+
+      <!-- Left grand minaret -->
+      <g>
+        <rect x="206" y="1140" width="40" height="290" fill="#0d1630" class="mosque-fill" />
+        <rect x="196" y="1188" width="60" height="14" rx="4" fill="#0d1630" class="mosque-fill" />
+        <rect x="198" y="1288" width="56" height="12" rx="4" fill="#0d1630" class="mosque-fill" />
+        <path d="M 206,1142 Q 226,1088 226,1054 Q 226,1088 246,1142 Z" fill="#0d1630" class="mosque-fill" />
+        <rect x="224" y="1022" width="4" height="35" fill="url(#goldGrad)" />
+        <path d="M226,1009 A10,10 0 1,0 235,1021 A7.5,7.5 0 1,1 226,1009 Z" fill="url(#goldGrad)" />
+      </g>
+
+      <!-- Right grand minaret -->
+      <g>
+        <rect x="834" y="1140" width="40" height="290" fill="#0d1630" class="mosque-fill" />
+        <rect x="824" y="1188" width="60" height="14" rx="4" fill="#0d1630" class="mosque-fill" />
+        <rect x="826" y="1288" width="56" height="12" rx="4" fill="#0d1630" class="mosque-fill" />
+        <path d="M 834,1142 Q 854,1088 854,1054 Q 854,1088 874,1142 Z" fill="#0d1630" class="mosque-fill" />
+        <rect x="852" y="1022" width="4" height="35" fill="url(#goldGrad)" />
+        <path d="M854,1009 A10,10 0 1,0 863,1021 A7.5,7.5 0 1,1 854,1009 Z" fill="url(#goldGrad)" />
+      </g>
+
+      <!-- Decorative roofline crenelations -->
+      <g id="crenelations"></g>
+
+      <!-- Warm glowing arch windows (modulated smoothly with night/dawn/sunset) -->
+      <g id="mosque-lights">
+        <!-- Grand center portal arch -->
+        <ellipse cx="540" cy="1475" rx="78" ry="82" fill="url(#winGlow)" opacity="0.5" />
+        <path d="M 498,1552 L 498,1468 Q 540,1412 582,1468 L 582,1552 Z" fill="#ffcf6b" />
+        <path d="M 508,1552 L 508,1474 Q 540,1430 572,1474 L 572,1552 Z" fill="#ffe9a6" />
+
+        <!-- Drum tiny arched windows -->
+        <g id="drum-windows"></g>
+
+        <!-- Side arcade glowing arches -->
+        <g id="arcade-windows"></g>
+
+        <!-- Minaret balcony glowing lanterns -->
+        <circle cx="226" cy="1175" r="22" fill="url(#winGlow)" />
+        <circle cx="226" cy="1175" r="5" fill="#fff3c4" />
+        <circle cx="226" cy="1276" r="18" fill="url(#winGlow)" />
+        <circle cx="226" cy="1276" r="4" fill="#fff3c4" />
+
+        <circle cx="854" cy="1175" r="22" fill="url(#winGlow)" />
+        <circle cx="854" cy="1175" r="5" fill="#fff3c4" />
+        <circle cx="854" cy="1276" r="18" fill="url(#winGlow)" />
+        <circle cx="854" cy="1276" r="4" fill="#fff3c4" />
+      </g>
+    </g>
+
+    <!-- 10. Foreground Terrace & Reflective Shimmer Band -->
+    <rect x="0" y="1552" width="1080" height="368" fill="url(#groundGrad)" />
+    <ellipse id="portal-reflect" cx="540" cy="1585" rx="165" ry="38" fill="url(#winGlow)" opacity="0.22" />
+    <line x1="0" y1="1552" x2="1080" y2="1552" stroke="url(#waterLineGrad)" stroke-width="2.6" opacity="0.78" />
+    <g id="water-ripples" opacity="0.65"></g>
+
+    <!-- 11. Hanging Moroccan Lanterns (appear gracefully at Maghrib, Night, Outro) -->
+    <g id="lantern-left" transform="translate(132, -260)">
+      <line x1="0" y1="-260" x2="0" y2="0" stroke="#f8d88e" stroke-width="2.4" opacity="0.78" />
+      <circle cx="0" cy="64" r="95" fill="url(#lanternGlow)" class="lantern-halo" />
+      <path d="M-12,0 L12,0 L28,28 L-28,28 Z" fill="#182038" stroke="url(#goldGrad)" stroke-width="2.6" />
+      <path d="M-28,28 L28,28 L38,76 L24,104 L-24,104 L-38,76 Z" fill="#2c2418" stroke="url(#goldGrad)" stroke-width="2.8" />
+      <path d="M-16,38 Q0,24 16,38 L18,86 Q0,98 -18,86 Z" fill="#ffd97d" opacity="0.92" />
+      <path d="M-24,104 L24,104 L0,132 Z" fill="#182038" stroke="url(#goldGrad)" stroke-width="2.4" />
+      <circle cx="0" cy="140" r="5" fill="#f4c668" />
+    </g>
+
+    <g id="lantern-right" transform="translate(948, -280)">
+      <line x1="0" y1="-280" x2="0" y2="0" stroke="#f8d88e" stroke-width="2.4" opacity="0.78" />
+      <circle cx="0" cy="56" r="82" fill="url(#lanternGlow)" class="lantern-halo" />
+      <path d="M-10,0 L10,0 L24,24 L-24,24 Z" fill="#182038" stroke="url(#goldGrad)" stroke-width="2.4" />
+      <path d="M-24,24 L24,24 L32,64 L20,90 L-20,90 L-32,64 Z" fill="#2c2418" stroke="url(#goldGrad)" stroke-width="2.6" />
+      <path d="M-13,34 Q0,22 13,34 L15,74 Q0,84 -15,74 Z" fill="#ffd97d" opacity="0.92" />
+      <path d="M-20,90 L20,90 L0,114 Z" fill="#182038" stroke="url(#goldGrad)" stroke-width="2.2" />
+      <circle cx="0" cy="121" r="4.5" fill="#f4c668" />
+    </g>
+  </svg>
+
+  <!-- Floating particles (dust motes, fireflies, morning sparkle) -->
+  <canvas id="fx-canvas" width="1080" height="1920"></canvas>
+
+  <!-- Soft top contrast vignette -->
+  <div id="top-vignette"></div>
+
+  <!-- Islamic golden arch border frame -->
+  <svg id="frame-overlay" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="goldGradFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff0bd" />
+        <stop offset="48%" stop-color="#e9bd62" />
+        <stop offset="100%" stop-color="#c39038" />
+      </linearGradient>
+    </defs>
+    <path d="M 38,1868 L 38,190 Q 38,52 178,52 L 382,52 Q 492,52 540,22 Q 588,52 698,52 L 902,52 Q 1042,52 1042,190 L 1042,1868 Z"
+          fill="none" stroke="url(#goldGradFrame)" stroke-width="2.4" opacity="0.48" />
+    <path d="M 52,1854 L 52,196 Q 52,66 184,66 L 388,66 Q 492,66 540,38 Q 588,66 692,66 L 896,66 Q 1028,66 1028,196 L 1028,1854 Z"
+          fill="none" stroke="url(#goldGradFrame)" stroke-width="1.2" opacity="0.30" />
+    <!-- Top apex diamond -->
+    <polygon points="540,12 550,24 540,36 530,24" fill="#f8d88e" opacity="0.85" />
+  </svg>
+
+  <!-- Chapter typography overlays -->
+  <div id="chapters">
+    <!-- 0. Intro (0 - 4s) -->
+    <section class="chapter center-hero" id="ch-intro">
+      <div class="time-pill">رِحْلَةٌ نُورَانِيَّةٌ</div>
+      <h1 class="hero-title">يوم المسلم</h1>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="subtitle">من مطلعِ الفجرِ حتى هدوءِ الليل<br/>بركةٌ في الوقت، وطمأنينةٌ في القلب</p>
+    </section>
+
+    <!-- 1. Fajr (4 - 11s) -->
+    <section class="chapter" id="ch-fajr">
+      <div class="icon-badge">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M10 42 H54" stroke="#f8d88e" stroke-width="3" stroke-linecap="round"/>
+          <path d="M20 42 A12 12 0 0 1 44 42" fill="#ffe8ad" opacity="0.85"/>
+          <path d="M32 16 V24 M18 23 L23 28 M46 23 L41 28 M12 34 L18 36 M52 34 L46 36" stroke="#f8d88e" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="time-pill">مطلعُ الفجر</div>
+      <h2 class="chapter-title">الفجر</h2>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="subtitle">صلاةُ الفجرِ في وقتِها وأذكارُ الصباح</p>
+      <div class="dhikr-card">
+        <div class="dhikr-text">«أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ»</div>
+      </div>
+    </section>
+
+    <!-- 2. Duha & Work (11 - 17.5s) -->
+    <section class="chapter" id="ch-duha">
+      <div class="icon-badge">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="12" fill="#ffe8ad" />
+          <path d="M32 8 V15 M32 49 V56 M8 32 H15 M49 32 H56 M15 15 L20 20 M44 44 L49 49 M49 15 L44 20 M20 44 L15 49" stroke="#f8d88e" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="time-pill">إشراقةُ الصباح</div>
+      <h2 class="chapter-title">الضحى والعمل</h2>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="subtitle">سعيٌ بنيةٍ طيبةٍ، وإتقانٌ، وابتسامةٌ صادقة</p>
+      <div class="dhikr-card">
+        <div class="dhikr-text">«تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ صَدَقَةٌ»</div>
+      </div>
+    </section>
+
+    <!-- 3. Dhuhr & Asr (17.5 - 24s) -->
+    <section class="chapter" id="ch-dhuhr">
+      <div class="icon-badge">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M14 50 V34 Q32 14 50 34 V50 Z" stroke="#f8d88e" stroke-width="3" fill="rgba(248,216,142,0.18)"/>
+          <path d="M26 50 V40 Q32 32 38 40 V50" stroke="#ffe8ad" stroke-width="3"/>
+          <path d="M32 10 V17 M29 13 H35" stroke="#f8d88e" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="time-pill">منتصفُ النهار</div>
+      <h2 class="chapter-title">الظهر والعصر</h2>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="subtitle">وقفةُ طمأنينةٍ مع الصلاةِ والاستغفار</p>
+      <div class="dhikr-card">
+        <div class="dhikr-text">«أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ»</div>
+      </div>
+    </section>
+
+    <!-- 4. Maghrib & Isha (24 - 31s) -->
+    <section class="chapter" id="ch-maghrib">
+      <div class="icon-badge">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M10 24 Q22 20 32 28 Q42 20 54 24 V46 Q42 42 32 50 Q22 42 10 46 Z" stroke="#f8d88e" stroke-width="3" fill="rgba(248,216,142,0.18)" stroke-linejoin="round"/>
+          <path d="M32 28 V50" stroke="#f8d88e" stroke-width="2.6"/>
+          <path d="M16 32 H26 M16 38 H25 M38 32 H48 M39 38 H48" stroke="#ffe8ad" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+        </svg>
+      </div>
+      <div class="time-pill">أُنسُ المساء</div>
+      <h2 class="chapter-title">المغرب والعشاء</h2>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="subtitle">أذكارُ المساء، لمّةُ العائلة، ووِردُ القرآن</p>
+      <div class="dhikr-card">
+        <div class="dhikr-text">«أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ»</div>
+      </div>
+    </section>
+
+    <!-- 5. Night & Sleep (31 - 37s) -->
+    <section class="chapter" id="ch-night">
+      <div class="icon-badge">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M40 14 A18 18 0 1 0 50 42 A14 14 0 1 1 40 14 Z" fill="#ffe8ad" />
+          <path d="M46 16 L48 21 L53 23 L48 25 L46 30 L44 25 L39 23 L44 21 Z" fill="#f8d88e"/>
+          <circle cx="38" cy="11" r="2" fill="#f8d88e"/>
+        </svg>
+      </div>
+      <div class="time-pill">هدوءُ الليل</div>
+      <h2 class="chapter-title">السكون والنوم</h2>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="subtitle">محاسبةُ النفسِ وأذكارُ النوم</p>
+      <div class="dhikr-card">
+        <div class="dhikr-text">«بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي»</div>
+      </div>
+    </section>
+
+    <!-- 6. Outro (37 - 42s) -->
+    <section class="chapter center-hero" id="ch-outro">
+      <div class="time-pill">دعاءُ الختام</div>
+      <p class="outro-dua">«اللَّهُمَّ بَارِكْ لَنَا فِي يَوْمِنَا<br/>وَاجْعَلْهُ شَاهِداً لَنَا لَا عَلَيْنَا»</p>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <div class="outro-sign">يوم المسلم</div>
+    </section>
+  </div>
+
+  <!-- Bottom 5-station progress timeline -->
+  <div id="timeline">
+    <div class="timeline-track">
+      <div id="timeline-fill"></div>
+      <div class="timeline-nodes">
+        <div class="t-node" data-idx="0"><div class="t-dot"></div><span class="t-label">الفجر</span></div>
+        <div class="t-node" data-idx="1"><div class="t-dot"></div><span class="t-label">الضحى</span></div>
+        <div class="t-node" data-idx="2"><div class="t-dot"></div><span class="t-label">الظهر</span></div>
+        <div class="t-node" data-idx="3"><div class="t-dot"></div><span class="t-label">المغرب</span></div>
+        <div class="t-node" data-idx="4"><div class="t-dot"></div><span class="t-label">النوم</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Controls (automatically hidden when ?render=1) -->
+<div id="controls">
+  <button id="btn-play">إيقاف</button>
+  <button id="btn-restart">إعادة</button>
+  <input id="scrubber" type="range" min="0" max="42" step="0.05" value="0" />
+  <span id="time-display">00.0 / 42.0</span>
+</div>
+
+<script>
+(() => {
+  const DURATION = 42.0;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const params = new URLSearchParams(window.location.search);
+  const RENDER_MODE = params.get('render') === '1';
+  if (RENDER_MODE) {
+    document.body.classList.add('render-mode');
+  }
+
+  // Deterministic PRNG (Mulberry32)
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Responsive stage scaling for interactive preview
+  const stage = document.getElementById('stage');
+  function fitStage() {
+    if (RENDER_MODE) {
+      stage.style.transform = 'none';
+      return;
+    }
+    const pad = 24;
+    const scale = Math.min((window.innerWidth - pad) / 1080, (window.innerHeight - pad) / 1920);
+    stage.style.transform = `scale(${scale})`;
+  }
+  fitStage();
+  window.addEventListener('resize', fitStage);
+
+  // Math & Color helpers
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    const x = clamp(t);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join('');
+  }
+  function lerpHex(c1, c2, t) {
+    const a = hexToRgb(c1), b = hexToRgb(c2);
+    return rgbToHex(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+  }
+
+  function sampleKeyframes(keys, t) {
+    if (t <= keys[0].t) return keys[0];
+    if (t >= keys[keys.length - 1].t) return keys[keys.length - 1];
+    for (let i = 0; i < keys.length - 1; i++) {
+      const a = keys[i], b = keys[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const u = easeInOutCubic((t - a.t) / (b.t - a.t));
+        const out = {};
+        for (const k of Object.keys(a)) {
+          if (k === 't') continue;
+          if (typeof a[k] === 'string' && a[k].startsWith('#')) {
+            out[k] = lerpHex(a[k], b[k], u);
+          } else {
+            out[k] = lerp(a[k], b[k], u);
+          }
+        }
+        return out;
+      }
+    }
+    return keys[keys.length - 1];
+  }
+
+  function el(tag, attrs = {}, parent = null) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  // Build procedural SVG elements once
+  const rng = mulberry32(20261222);
+
+  // 1. Starfield
+  const starsLayer = document.getElementById('stars-layer');
+  const stars = [];
+  for (let i = 0; i < 115; i++) {
+    const x = rng() * 1080;
+    const y = rng() * 1120;
+    const r = 1.1 + rng() * 2.6;
+    const phase = rng() * Math.PI * 2;
+    const speed = 1.2 + rng() * 2.4;
+    const baseOp = 0.35 + rng() * 0.65;
+    const c = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(2), fill: i % 5 === 0 ? '#ffeec4' : '#ffffff' }, starsLayer);
+    stars.push({ el: c, phase, speed, baseOp });
+  }
+
+  // 2. Rosette dots
+  const rosetteDots = document.getElementById('rosette-dots');
+  for (let i = 0; i < 16; i++) {
+    const ang = (i * Math.PI * 2) / 16;
+    el('circle', {
+      cx: (Math.cos(ang) * 282).toFixed(1),
+      cy: (Math.sin(ang) * 282).toFixed(1),
+      r: i % 2 === 0 ? '6.5' : '3.8',
+      fill: '#f8d88e'
+    }, rosetteDots);
+  }
+
+  // 3. Sun beams
+  const sunRaysGroup = document.getElementById('sun-rays');
+  for (let i = 0; i < 12; i++) {
+    const ang = (i * 360) / 12;
+    const beam = el('polygon', {
+      points: '-14,-76 14,-76 46,-360 -46,-360',
+      fill: '#ffe6a3',
+      opacity: i % 2 === 0 ? '0.45' : '0.26',
+      transform: `rotate(${ang})`
+    }, sunRaysGroup);
+  }
+
+  // 4. Clouds
+  const cloudsLayer = document.getElementById('clouds-layer');
+  const cloudConfigs = [
+    { baseX: 160, y: 920, scale: 1.15, speed: 13 },
+    { baseX: 820, y: 840, scale: 0.92, speed: 9.5 },
+    { baseX: 460, y: 1020, scale: 1.28, speed: 16 },
+    { baseX: 980, y: 970, scale: 0.85, speed: 11 },
+    { baseX: 280, y: 760, scale: 0.72, speed: 7.5 },
+  ];
+  const clouds = cloudConfigs.map(cfg => {
+    const g = el('g', { opacity: '0.6' }, cloudsLayer);
+    el('ellipse', { cx: '0', cy: '0', rx: '110', ry: '28' }, g);
+    el('circle', { cx: '-42', cy: '-18', r: '34' }, g);
+    el('circle', { cx: '6', cy: '-28', r: '42' }, g);
+    el('circle', { cx: '52', cy: '-12', r: '30' }, g);
+    return { g, ...cfg };
+  });
+
+  // 5. Birds
+  const birdsLayer = document.getElementById('birds-layer');
+  const birds = [];
+  for (let i = 0; i < 8; i++) {
+    const p = el('path', {
+      fill: 'none',
+      stroke: '#16203c',
+      'stroke-width': '3.5',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    }, birdsLayer);
+    birds.push({
+      el: p,
+      idx: i,
+      offsetX: (i % 4) * 58 + (i >= 4 ? 26 : 0),
+      offsetY: (i % 4) * 19 + (i >= 4 ? -36 : 0),
+      scale: 0.65 + (i % 3) * 0.22,
+      flapPhase: i * 0.9
+    });
+  }
+
+  // 6. Mosque crenelations & glowing windows
+  const cren = document.getElementById('crenelations');
+  for (let x = 258; x <= 380; x += 22) {
+    el('path', { d: `M${x},1385 L${x},1372 L${x+7},1364 L${x+14},1372 L${x+14},1385 Z`, fill: '#0d1630', class: 'mosque-fill' }, cren);
+  }
+  for (let x = 696; x <= 818; x += 22) {
+    el('path', { d: `M${x},1385 L${x},1372 L${x+7},1364 L${x+14},1372 L${x+14},1385 Z`, fill: '#0d1630', class: 'mosque-fill' }, cren);
+  }
+
+  const drumWins = document.getElementById('drum-windows');
+  for (let i = 0; i < 5; i++) {
+    const x = 432 + i * 54;
+    el('path', { d: `M${x-8},1362 L${x-8},1340 Q${x},1328 ${x+8},1340 L${x+8},1362 Z`, fill: '#ffe294' }, drumWins);
+  }
+
+  const arcadeWins = document.getElementById('arcade-windows');
+  [148, 184, 286, 326, 366, 408, 448, 632, 672, 714, 754, 794, 896, 932].forEach(x => {
+    const yBase = x < 240 || x > 840 ? 1538 : 1532;
+    const h = x < 240 || x > 840 ? 34 : 46;
+    el('path', { d: `M${x-10},${yBase} L${x-10},${yBase-h} Q${x},${yBase-h-14} ${x+10},${yBase-h} L${x+10},${yBase} Z`, fill: '#ffdb85' }, arcadeWins);
+  });
+
+  // 7. Water shimmer lines
+  const waterRipples = document.getElementById('water-ripples');
+  const rippleLines = [];
+  for (let i = 0; i < 16; i++) {
+    const y = 1574 + i * 11;
+    const w = 130 + rng() * 340;
+    const x = 540 - w / 2 + (rng() - 0.5) * 380;
+    const line = el('line', {
+      x1: x.toFixed(1),
+      y1: y.toFixed(1),
+      x2: (x + w).toFixed(1),
+      y2: y.toFixed(1),
+      stroke: 'url(#waterLineGrad)',
+      'stroke-width': (2.2 - i * 0.08).toFixed(2),
+      'stroke-linecap': 'round'
+    }, waterRipples);
+    rippleLines.push({ el: line, baseX: x, w, phase: rng() * Math.PI * 2 });
+  }
+
+  // 8. Canvas floating particles
+  const fxCanvas = document.getElementById('fx-canvas');
+  const ctx = fxCanvas.getContext('2d');
+  const particles = [];
+  for (let i = 0; i < 62; i++) {
+    particles.push({
+      x: rng() * 1080,
+      y: 120 + rng() * 1450,
+      r: 2.0 + rng() * 4.5,
+      speedY: 12 + rng() * 24,
+      driftX: 10 + rng() * 20,
+      phase: rng() * Math.PI * 2,
+      alpha: 0.25 + rng() * 0.55
+    });
+  }
+
+  // Sky timeline keyframes (Jewel-toned rich skies so ivory + gold Arabic type shines in EVERY frame!)
+  const SKY_KEYS = [
+    { t: 0.0,  s0: '#060c1f', s1: '#111e42', s2: '#232f5a', s3: '#36345d', g0: '#f4c66d', gOp: 0.24, cCol: '#24315c', cOp: 0.30, dFar: '#162041', dMid: '#0e1732', mFill: '#080e20', gr0: '#080f24', gr1: '#040711', starOp: 0.96, winOp: 0.92, lanOp: 0.0 },
+    { t: 4.0,  s0: '#0d1438', s1: '#2d285c', s2: '#894b6b', s3: '#e59268', g0: '#ffb074', gOp: 0.44, cCol: '#d98a7c', cOp: 0.52, dFar: '#3d2c54', dMid: '#241c3c', mFill: '#121026', gr0: '#100d20', gr1: '#060611', starOp: 0.72, winOp: 0.95, lanOp: 0.0 },
+    { t: 8.5,  s0: '#17336b', s1: '#355c97', s2: '#9a7a99', s3: '#f6ba7a', g0: '#ffd38e', gOp: 0.50, cCol: '#ffd8b0', cOp: 0.65, dFar: '#4c466e', dMid: '#2d2e54', mFill: '#131b36', gr0: '#101830', gr1: '#070b18', starOp: 0.22, winOp: 0.48, lanOp: 0.0 },
+    { t: 12.0, s0: '#144d8f', s1: '#2a7ab8', s2: '#75b7e0', s3: '#f4e0b2', g0: '#fff0be', gOp: 0.42, cCol: '#ffffff', cOp: 0.78, dFar: '#4576a1', dMid: '#28537c', mFill: '#102947', gr0: '#0c2038', gr1: '#061121', starOp: 0.0,  winOp: 0.08, lanOp: 0.0 },
+    { t: 17.5, s0: '#114887', s1: '#2570b0', s2: '#69aedd', s3: '#ece4c8', g0: '#fff2cf', gOp: 0.36, cCol: '#fffdf7', cOp: 0.82, dFar: '#406f99', dMid: '#274d73', mFill: '#0f2744', gr0: '#0b1e36', gr1: '#050f1e', starOp: 0.0,  winOp: 0.05, lanOp: 0.0 },
+    { t: 22.0, s0: '#1b3e7c', s1: '#4c5f96', s2: '#b37a7c', s3: '#f4a95a', g0: '#ffcb74', gOp: 0.52, cCol: '#ffd4a0', cOp: 0.72, dFar: '#59425e', dMid: '#362742', mFill: '#17142b', gr0: '#120f24', gr1: '#070612', starOp: 0.08, winOp: 0.35, lanOp: 0.0 },
+    { t: 26.2, s0: '#181c4c', s1: '#592c63', s2: '#b84f5c', s3: '#f28241', g0: '#ff964f', gOp: 0.56, cCol: '#f28a68', cOp: 0.62, dFar: '#3d2240', dMid: '#24142b', mFill: '#110a1a', gr0: '#0d0816', gr1: '#05030b', starOp: 0.42, winOp: 0.96, lanOp: 0.85 },
+    { t: 30.8, s0: '#070e28', s1: '#14204c', s2: '#2d2d61', s3: '#4c3866', g0: '#c78c62', gOp: 0.24, cCol: '#393763', cOp: 0.38, dFar: '#1d1e40', dMid: '#12132c', mFill: '#080b1d', gr0: '#070b1c', gr1: '#03050d', starOp: 0.92, winOp: 1.0,  lanOp: 1.0 },
+    { t: 36.5, s0: '#04091a', s1: '#0c1636', s2: '#172550', s3: '#24305d', g0: '#8fb4f5', gOp: 0.16, cCol: '#1f2d56', cOp: 0.28, dFar: '#121c3a', dMid: '#0b1228', mFill: '#060a18', gr0: '#050a18', gr1: '#03050d', starOp: 1.0,  winOp: 0.96, lanOp: 1.0 },
+    { t: 42.0, s0: '#060c1f', s1: '#111e42', s2: '#232f5a', s3: '#36345d', g0: '#f4c66d', gOp: 0.28, cCol: '#24315c', cOp: 0.30, dFar: '#162041', dMid: '#0e1732', mFill: '#080e20', gr0: '#080f24', gr1: '#040711', starOp: 0.96, winOp: 0.98, lanOp: 0.65 },
+  ];
+
+  // Chapter timing definitions
+  const CHAPTERS = [
+    { id: 'ch-intro',   start: 0.0,  end: 4.1,  timelineIdx: -1 },
+    { id: 'ch-fajr',    start: 4.1,  end: 11.1, timelineIdx: 0 },
+    { id: 'ch-duha',    start: 11.1, end: 17.6, timelineIdx: 1 },
+    { id: 'ch-dhuhr',   start: 17.6, end: 24.1, timelineIdx: 2 },
+    { id: 'ch-maghrib', start: 24.1, end: 31.1, timelineIdx: 3 },
+    { id: 'ch-night',   start: 31.1, end: 37.1, timelineIdx: 4 },
+    { id: 'ch-outro',   start: 37.1, end: 42.2, timelineIdx: -1 },
+  ];
+
+  // DOM references
+  const skyStop0 = document.getElementById('skyStop0');
+  const skyStop1 = document.getElementById('skyStop1');
+  const skyStop2 = document.getElementById('skyStop2');
+  const skyStop3 = document.getElementById('skyStop3');
+  const glowStop0 = document.getElementById('glowStop0');
+  const glowStop1 = document.getElementById('glowStop1');
+  const duneFar = document.getElementById('dune-far');
+  const duneMid = document.getElementById('dune-mid');
+  const groundStop0 = document.getElementById('groundStop0');
+  const groundStop1 = document.getElementById('groundStop1');
+  const mosqueFills = document.querySelectorAll('.mosque-fill');
+  const mosqueLights = document.getElementById('mosque-lights');
+  const rosetteGroup = document.getElementById('rosette-group');
+  const rosetteSpin = document.getElementById('rosette-spin');
+  const sunGroup = document.getElementById('sun-group');
+  const sunRays = document.getElementById('sun-rays');
+  const moonGroup = document.getElementById('moon-group');
+  const shootingStar = document.getElementById('shooting-star');
+  const palmLeft = document.getElementById('palm-left');
+  const palmRight = document.getElementById('palm-right');
+  const lanternLeft = document.getElementById('lantern-left');
+  const lanternRight = document.getElementById('lantern-right');
+  const timeline = document.getElementById('timeline');
+  const timelineFill = document.getElementById('timeline-fill');
+  const tNodes = document.querySelectorAll('.t-node');
+  const chapterEls = CHAPTERS.map(ch => ({ ...ch, el: document.getElementById(ch.id) }));
+
+  function renderAt(rawT) {
+    const t = clamp(rawT, 0, DURATION);
+    const sky = sampleKeyframes(SKY_KEYS, t);
+
+    // 1. Sky & ground palette
+    skyStop0.setAttribute('stop-color', sky.s0);
+    skyStop1.setAttribute('stop-color', sky.s1);
+    skyStop2.setAttribute('stop-color', sky.s2);
+    skyStop3.setAttribute('stop-color', sky.s3);
+    glowStop0.setAttribute('stop-color', sky.g0);
+    glowStop0.setAttribute('stop-opacity', sky.gOp.toFixed(3));
+    glowStop1.setAttribute('stop-color', sky.g0);
+    glowStop1.setAttribute('stop-opacity', (sky.gOp * 0.35).toFixed(3));
+    duneFar.setAttribute('fill', sky.dFar);
+    duneMid.setAttribute('fill', sky.dMid);
+    groundStop0.setAttribute('stop-color', sky.gr0);
+    groundStop1.setAttribute('stop-color', sky.gr1);
+    mosqueFills.forEach(n => n.setAttribute('fill', sky.mFill));
+
+    // Gentle window flicker at dusk/night
+    const flicker = 0.94 + 0.06 * Math.sin(t * 4.7) * Math.cos(t * 2.1);
+    mosqueLights.setAttribute('opacity', (sky.winOp * flicker).toFixed(3));
+
+    // 2. Twinkling stars
+    for (const s of stars) {
+      const tw = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+      s.el.setAttribute('opacity', (sky.starOp * s.baseOp * tw).toFixed(3));
+    }
+
+    // Shooting star around t=33.2s
+    const ssU = (t - 32.8) / 1.3;
+    if (ssU > 0 && ssU < 1) {
+      const sx = lerp(890, 290, ssU);
+      const sy = lerp(220, 440, ssU);
+      const sop = Math.sin(ssU * Math.PI);
+      shootingStar.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)})`);
+      shootingStar.setAttribute('opacity', sop.toFixed(3));
+    } else {
+      shootingStar.setAttribute('opacity', '0');
+    }
+
+    // 3. Rotating Islamic rosette (prominent in intro/outro, subtle halo in middle)
+    const introGlow = 1 - smoothstep(3.2, 4.8, t);
+    const outroGlow = smoothstep(36.4, 38.0, t);
+    const rosOp = 0.08 + 0.38 * Math.max(introGlow, outroGlow);
+    const rosScale = 0.92 + 0.16 * Math.max(introGlow, outroGlow) + 0.025 * Math.sin(t * 1.1);
+    const rosY = lerp(700, 620, Math.max(introGlow, outroGlow));
+    rosetteGroup.setAttribute('transform', `translate(540, ${rosY.toFixed(1)}) scale(${rosScale.toFixed(3)})`);
+    rosetteGroup.setAttribute('opacity', rosOp.toFixed(3));
+    rosetteSpin.setAttribute('transform', `rotate(${(t * 7.5).toFixed(2)})`);
+
+    // 4. Sun arc (rises from right horizon at t=4.2s, peaks gently above the dome at y=940, sets left at t=28.5s)
+    const sunProg = (t - 4.0) / 24.5;
+    if (sunProg > -0.04 && sunProg < 1.04) {
+      const angle = lerp(0.06 * Math.PI, 0.94 * Math.PI, clamp(sunProg, 0, 1));
+      const sunX = 540 + Math.cos(angle) * 425;
+      const sunY = 1235 - Math.sin(angle) * 305;
+      const sunOp = smoothstep(-0.02, 0.10, sunProg) * (1 - smoothstep(0.88, 1.02, sunProg));
+      sunGroup.setAttribute('transform', `translate(${sunX.toFixed(1)}, ${sunY.toFixed(1)})`);
+      sunGroup.setAttribute('opacity', sunOp.toFixed(3));
+      sunRays.setAttribute('transform', `rotate(${(t * 8.5).toFixed(2)})`);
+    } else {
+      sunGroup.setAttribute('opacity', '0');
+    }
+
+    // 5. Crescent Moon (visible Intro/Fajr & Maghrib/Night/Outro — cleanly separated from lanterns)
+    const moonEarlyOp = 1 - smoothstep(5.0, 9.2, t);
+    const moonLateOp = smoothstep(26.2, 30.8, t);
+    const moonOp = Math.max(moonEarlyOp, moonLateOp);
+    let moonX = 210, moonY = 235;
+    if (t < 15) {
+      moonX = lerp(225, 165, smoothstep(0, 9, t));
+      moonY = lerp(235, 340, smoothstep(3.5, 9.5, t));
+    } else {
+      moonX = lerp(795, 745, smoothstep(26, 36, t));
+      moonY = lerp(375, 295, smoothstep(26, 36, t));
+    }
+    const moonBob = Math.sin(t * 0.9) * 8;
+    moonGroup.setAttribute('transform', `translate(${moonX.toFixed(1)}, ${(moonY + moonBob).toFixed(1)}) scale(${(0.76 + 0.14 * moonOp).toFixed(3)})`);
+    moonGroup.setAttribute('opacity', moonOp.toFixed(3));
+
+    // 6. Clouds
+    for (const c of clouds) {
+      const cx = ((c.baseX + t * c.speed) % 1380) - 150;
+      c.g.setAttribute('transform', `translate(${cx.toFixed(1)}, ${c.y}) scale(${c.scale})`);
+      c.g.setAttribute('fill', sky.cCol);
+      c.g.setAttribute('opacity', sky.cOp.toFixed(3));
+    }
+
+    // 7. Birds (fly gracefully during Fajr 4.8-11s and Dhuhr/Asr 18-24.5s)
+    let flockX = -500, flockY = 980, flockOp = 0;
+    if (t >= 4.5 && t <= 11.5) {
+      const u = (t - 4.5) / 7.0;
+      flockX = lerp(1180, -280, u);
+      flockY = 1040 - Math.sin(u * Math.PI) * 140;
+      flockOp = smoothstep(0, 0.15, u) * (1 - smoothstep(0.85, 1, u)) * 0.85;
+    } else if (t >= 18.0 && t <= 24.5) {
+      const u = (t - 18.0) / 6.5;
+      flockX = lerp(-240, 1180, u);
+      flockY = 990 - Math.sin(u * Math.PI) * 120;
+      flockOp = smoothstep(0, 0.15, u) * (1 - smoothstep(0.85, 1, u)) * 0.72;
+    }
+    birdsLayer.setAttribute('opacity', flockOp.toFixed(3));
+    if (flockOp > 0.01) {
+      for (const b of birds) {
+        const wing = Math.sin(t * 7.5 + b.flapPhase) * 10;
+        const bx = flockX + b.offsetX;
+        const by = flockY + b.offsetY + Math.sin(t * 2.2 + b.idx) * 8;
+        b.el.setAttribute('d', `M${(bx - 18 * b.scale).toFixed(1)},${(by + wing * b.scale).toFixed(1)} Q${(bx - 8 * b.scale).toFixed(1)},${(by - 8 * b.scale).toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)} Q${(bx + 8 * b.scale).toFixed(1)},${(by - 8 * b.scale).toFixed(1)} ${(bx + 18 * b.scale).toFixed(1)},${(by + wing * b.scale).toFixed(1)}`);
+        b.el.setAttribute('stroke', sky.mFill);
+      }
+    }
+
+    // 8. Swaying palm trees
+    const swayL = Math.sin(t * 1.15) * 2.2;
+    const swayR = Math.sin(t * 1.05 + 1.4) * 2.4;
+    palmLeft.setAttribute('transform', `translate(88, 1545) rotate(${swayL.toFixed(2)})`);
+    palmRight.setAttribute('transform', `translate(996, 1545) rotate(${swayR.toFixed(2)})`);
+
+    // 9. Water shimmer lines gently drifting + portal reflection glow
+    const portalReflect = document.getElementById('portal-reflect');
+    if (portalReflect) {
+      portalReflect.setAttribute('opacity', (0.08 + sky.winOp * 0.34).toFixed(3));
+    }
+    for (const r of rippleLines) {
+      const dx = Math.sin(t * 1.4 + r.phase) * 18;
+      r.el.setAttribute('x1', (r.baseX + dx).toFixed(1));
+      r.el.setAttribute('x2', (r.baseX + r.w + dx).toFixed(1));
+    }
+
+    // 10. Hanging lanterns entering gracefully from top at Maghrib/Night/Outro
+    const lDrop = easeOutCubic(sky.lanOp);
+    const lY = lerp(-240, 128, lDrop);
+    const rY = lerp(-260, 162, lDrop);
+    const lSway = Math.sin(t * 1.35) * 3.8;
+    const rSway = Math.sin(t * 1.2 + 1.2) * 3.4;
+    lanternLeft.setAttribute('transform', `translate(132, ${lY.toFixed(1)}) rotate(${lSway.toFixed(2)})`);
+    lanternRight.setAttribute('transform', `translate(948, ${rY.toFixed(1)}) rotate(${rSway.toFixed(2)})`);
+    lanternLeft.setAttribute('opacity', sky.lanOp.toFixed(3));
+    lanternRight.setAttribute('opacity', sky.lanOp.toFixed(3));
+
+    // 11. Floating Canvas Particles (warm dust motes by day, fireflies at night)
+    ctx.clearRect(0, 0, 1080, 1920);
+    const isNightish = Math.max(1 - smoothstep(6.5, 11.5, t), smoothstep(23.5, 29.0, t));
+    for (const p of particles) {
+      const py = ((p.y - t * p.speedY) % 1560 + 1560) % 1560 + 80;
+      const px = p.x + Math.sin(t * 0.9 + p.phase) * p.driftX;
+      const pulse = 0.55 + 0.45 * Math.sin(t * 2.4 + p.phase);
+      const a = p.alpha * pulse * (0.38 + 0.55 * isNightish);
+      const rad = p.r * (0.9 + 0.35 * isNightish);
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, rad * 3.0);
+      grad.addColorStop(0, `rgba(255, 232, 162, ${a.toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(255, 220, 130, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, rad * 3.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 12. Chapter text transitions
+    for (const ch of chapterEls) {
+      const dur = ch.end - ch.start;
+      const inT = 0.75;
+      const outT = 0.65;
+      const local = t - ch.start;
+      let op = 0;
+      let yShift = 0;
+      if (local >= 0 && local <= dur) {
+        const enter = ch.id === 'ch-intro'
+          ? easeOutCubic(clamp(local / 0.85))
+          : easeOutCubic(clamp(local / inT));
+        const exit = ch.id === 'ch-outro'
+          ? 1
+          : 1 - easeInOutCubic(clamp((local - (dur - outT)) / outT));
+        op = enter * exit;
+        yShift = (1 - enter) * 44 - (1 - exit) * 26;
+      }
+      ch.el.style.opacity = op.toFixed(3);
+      ch.el.style.transform = `translateY(${yShift.toFixed(1)}px)`;
+    }
+
+    // 13. Bottom 5-prayer timeline progress bar (shown between 4.0s and 37.2s)
+    const tlOp = smoothstep(3.8, 4.7, t) * (1 - smoothstep(36.6, 37.5, t));
+    timeline.style.opacity = tlOp.toFixed(3);
+    const tlProg = clamp((t - 4.1) / (37.0 - 4.1));
+    timelineFill.style.width = `${(tlProg * 100).toFixed(2)}%`;
+
+    let activeIdx = -1;
+    for (const ch of CHAPTERS) {
+      if (t >= ch.start && t < ch.end && ch.timelineIdx >= 0) activeIdx = ch.timelineIdx;
+    }
+    tNodes.forEach((node, idx) => {
+      const dot = node.querySelector('.t-dot');
+      const label = node.querySelector('.t-label');
+      const reached = idx <= activeIdx;
+      const current = idx === activeIdx;
+      dot.style.background = reached ? '#ffe299' : 'rgba(15, 25, 48, 0.88)';
+      dot.style.borderColor = reached ? '#fff5d4' : 'rgba(255, 238, 198, 0.42)';
+      dot.style.transform = current ? `scale(${(1.22 + 0.08 * Math.sin(t * 4.5)).toFixed(3)})` : 'scale(1)';
+      dot.style.boxShadow = current ? '0 0 20px rgba(255, 224, 140, 0.95)' : (reached ? '0 0 10px rgba(255, 224, 140, 0.5)' : 'none');
+      label.style.color = current ? '#fff8e0' : (reached ? '#f5d487' : 'rgba(255, 245, 224, 0.5)');
+    });
+  }
+
+  // Expose deterministic frame renderer for Playwright / MP4 export
+  window.DURATION = DURATION;
+  window.renderAt = renderAt;
+  window.renderReady = true;
+
+  // Initial frame
+  renderAt(0);
+
+  // Interactive browser playback loop (when not in headless render mode)
+  if (!RENDER_MODE) {
+    let playing = true;
+    let currentTime = 0;
+    let lastTs = null;
+    const btnPlay = document.getElementById('btn-play');
+    const btnRestart = document.getElementById('btn-restart');
+    const scrubber = document.getElementById('scrubber');
+    const timeDisplay = document.getElementById('time-display');
+
+    function updateUI() {
+      scrubber.value = currentTime.toFixed(2);
+      timeDisplay.textContent = `${currentTime.toFixed(1).padStart(4, '0')} / ${DURATION.toFixed(1)}`;
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (playing) {
+        currentTime += dt;
+        if (currentTime > DURATION) currentTime = 0;
+        renderAt(currentTime);
+        updateUI();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? 'إيقاف' : 'تشغيل';
+      lastTs = null;
+    });
+    btnRestart.addEventListener('click', () => {
+      currentTime = 0;
+      playing = true;
+      btnPlay.textContent = 'إيقاف';
+      lastTs = null;
+      renderAt(0);
+      updateUI();
+    });
+    scrubber.addEventListener('input', () => {
+      currentTime = parseFloat(scrubber.value);
+      renderAt(currentTime);
+      updateUI();
+    });
+
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
